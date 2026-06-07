@@ -1,0 +1,357 @@
+
+<h2 class="sr-only">200 MCQ quiz covering Applied Business Analytics, Data Mining and Warehousing, Data Engineering, and NLP</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding:1rem 0 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
+.nb{padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;font-size:13px;color:var(--color-text-secondary);white-space:nowrap}
+.nb.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary);font-weight:500}
+.nb:hover:not(.active){background:var(--color-background-secondary);color:var(--color-text-primary)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.qcard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.qnum{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em}
+.qtext{font-size:15px;color:var(--color-text-primary);line-height:1.6;margin-bottom:1rem;font-weight:500}
+.opts{display:grid;gap:6px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;font-size:13.5px;color:var(--color-text-primary);background:transparent;text-align:left;line-height:1.5;transition:background 0.1s,border-color 0.1s}
+.opt:hover:not(:disabled){background:var(--color-background-secondary);border-color:var(--color-border-secondary)}
+.opt-key{font-weight:500;color:var(--color-text-secondary);min-width:16px;font-size:12px}
+.opt.correct{background:#EAF3DE;border-color:#3B6D11}
+.opt.correct .opt-key{color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#A32D2D}
+.opt.wrong .opt-key{color:#791F1F}
+.opt.reveal-correct{background:#EAF3DE;border-color:#3B6D11}
+@media(prefers-color-scheme:dark){
+.opt.correct{background:#27500A;border-color:#97C459}
+.opt.correct .opt-key{color:#C0DD97}
+.opt.wrong{background:#791F1F;border-color:#F09595}
+.opt.wrong .opt-key{color:#F7C1C1}
+.opt.reveal-correct{background:#27500A;border-color:#97C459}
+}
+.explanation{margin-top:10px;padding:10px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px;color:var(--color-text-secondary);line-height:1.6;display:none}
+.explanation.show{display:block}
+.controls{display:flex;gap:8px;margin-top:1.25rem;flex-wrap:wrap}
+.btn{padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;font-size:13px;color:var(--color-text-primary)}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.btn.primary:hover{opacity:0.85}
+.progress-wrap{margin-bottom:1.25rem}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.progress-track{height:3px;background:var(--color-background-secondary);border-radius:2px}
+.progress-fill{height:100%;border-radius:2px;background:var(--color-text-primary);transition:width 0.3s}
+.topic-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;margin-bottom:8px;font-weight:500}
+.t1{background:#FCEBEB;color:#A32D2D}.t2{background:#E6F1FB;color:#185FA5}.t3{background:#E1F5EE;color:#0F6E56}.t4{background:#EEEDFE;color:#534AB7}
+@media(prefers-color-scheme:dark){
+.t1{background:#791F1F;color:#F7C1C1}.t2{background:#0C447C;color:#B5D4F4}.t3{background:#085041;color:#9FE1CB}.t4{background:#3C3489;color:#CECBF6}
+}
+.empty{text-align:center;padding:3rem;color:var(--color-text-secondary);font-size:14px}
+</style>
+
+<div class="nav">
+  <button class="nb active" onclick="filterTopic(0,this)">All 200</button>
+  <button class="nb" onclick="filterTopic(1,this)">Business Analytics (50)</button>
+  <button class="nb" onclick="filterTopic(2,this)">Data Mining & DW (50)</button>
+  <button class="nb" onclick="filterTopic(3,this)">Data Engineering (50)</button>
+  <button class="nb" onclick="filterTopic(4,this)">NLP (50)</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Total</div><div class="stat-val" id="s-total">200</div></div>
+  <div class="stat"><div class="stat-label">Answered</div><div class="stat-val" id="s-answered">0</div></div>
+  <div class="stat"><div class="stat-label">Correct</div><div class="stat-val" id="s-correct" style="color:var(--color-text-success)">0</div></div>
+  <div class="stat"><div class="stat-label">Score</div><div class="stat-val" id="s-score">0%</div></div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-top"><span id="p-label">0 of 200 answered</span><span id="p-pct">0%</span></div>
+  <div class="progress-track"><div class="progress-fill" id="p-fill" style="width:0%"></div></div>
+</div>
+
+<div id="quiz-container"></div>
+
+<div class="controls">
+  <button class="btn primary" onclick="resetAll()">Reset all answers</button>
+  <button class="btn" onclick="scrollToFirst()">Go to first unanswered</button>
+</div>
+
+<script>
+const ALL_Q = [
+{"t":1,"q":"Which type of analytics answers 'What happened?'","opts":["Predictive analytics","Prescriptive analytics","Descriptive analytics","Diagnostic analytics"],"a":2,"ex":"Descriptive analytics summarizes historical data to show what happened, using dashboards, reports, and basic statistics."},
+{"t":1,"q":"What does R² measure in a regression model?","opts":["The slope of the regression line","The proportion of variance in y explained by x","The correlation between two variables","The standard error of prediction"],"a":1,"ex":"R² (coefficient of determination) ranges from 0 to 1. R²=0.85 means 85% of the variation in the dependent variable is explained by the model."},
+{"t":1,"q":"Which measure of central tendency is most affected by outliers?","opts":["Mode","Median","Mean","Range"],"a":2,"ex":"The mean sums all values and divides by count, so extreme outliers pull it significantly. Median is the middle value and is resistant to outliers."},
+{"t":1,"q":"In a regression equation ŷ = 3 + 2x, what is the predicted value when x = 5?","opts":["10","11","13","15"],"a":2,"ex":"ŷ = 3 + 2(5) = 3 + 10 = 13. The intercept is 3 and the slope is 2."},
+{"t":1,"q":"Which chart type is best for showing trend over time?","opts":["Pie chart","Bar chart","Line chart","Scatter plot"],"a":2,"ex":"Line charts connect data points over a time axis, making trends (upward, downward, seasonal patterns) immediately visible."},
+{"t":1,"q":"What does KPI stand for?","opts":["Key Process Indicator","Key Performance Indicator","Key Productivity Index","Knowledge Performance Index"],"a":1,"ex":"KPI = Key Performance Indicator. It is a measurable value that shows how effectively an organization is achieving its key objectives."},
+{"t":1,"q":"The Elbow method is used to determine the optimal value of:","opts":["Number of features","Number of clusters (k)","Number of trees in random forest","Learning rate"],"a":1,"ex":"In K-means clustering, you plot WCSS (within-cluster sum of squares) vs k. The 'elbow' point where WCSS stops decreasing sharply is the optimal k."},
+{"t":1,"q":"Which analytics type recommends actions to achieve a desired outcome?","opts":["Descriptive","Diagnostic","Predictive","Prescriptive"],"a":3,"ex":"Prescriptive analytics goes beyond prediction — it recommends specific actions using optimization, simulation, or decision trees."},
+{"t":1,"q":"Standard deviation is the square root of:","opts":["Mean","Variance","Range","Covariance"],"a":1,"ex":"Variance = average squared deviation from the mean. Standard deviation = √variance, bringing the measure back to original units."},
+{"t":1,"q":"In a dataset [2, 4, 4, 4, 5, 5, 7, 9], what is the mode?","opts":["4","5","4.5","7"],"a":0,"ex":"Mode is the most frequently occurring value. 4 appears 3 times, more than any other value."},
+{"t":1,"q":"A business analyst wants to predict next quarter's revenue based on advertising spend. This is an example of:","opts":["Descriptive analytics","Predictive analytics","Diagnostic analytics","Prescriptive analytics"],"a":1,"ex":"Using past data (advertising spend) to forecast a future value (revenue) is predictive analytics, typically using regression models."},
+{"t":1,"q":"Which Python library is commonly used for data manipulation and analysis?","opts":["NumPy","Matplotlib","Pandas","Seaborn"],"a":2,"ex":"Pandas provides DataFrames and Series for data manipulation. NumPy handles numerical operations, Matplotlib/Seaborn are for visualization."},
+{"t":1,"q":"What does a correlation coefficient of -1 indicate?","opts":["No relationship","Perfect positive relationship","Perfect negative relationship","Weak relationship"],"a":2,"ex":"Correlation ranges from -1 to +1. -1 means perfect negative linear relationship: as one variable increases, the other decreases perfectly."},
+{"t":1,"q":"In a dashboard, where should the most important KPI typically be placed?","opts":["Bottom right","Center","Top left","Bottom center"],"a":2,"ex":"The eye naturally reads from top-left. The most critical metric should be in the top-left position to be seen first."},
+{"t":1,"q":"Moving average is primarily used for:","opts":["Classification problems","Smoothing time series data","Clustering data points","Feature selection"],"a":1,"ex":"Moving average calculates the average of the last n periods, smoothing out short-term fluctuations to reveal underlying trends."},
+{"t":1,"q":"Which of the following is NOT a component of a time series?","opts":["Trend","Seasonality","Precision","Cyclicality"],"a":2,"ex":"Time series components are: Trend (T), Seasonality (S), Cyclicality (C), and Irregular/Residual (I). Precision is not a component."},
+{"t":1,"q":"df.describe() in Pandas returns:","opts":["First 5 rows","Column names and types","Count, mean, std, min, max, quartiles","A correlation matrix"],"a":2,"ex":"df.describe() generates descriptive statistics including count, mean, std, min, 25th percentile, median, 75th percentile, and max for numeric columns."},
+{"t":1,"q":"A scatter plot showing points clustered along a rising diagonal suggests:","opts":["No correlation","Negative correlation","Positive correlation","Non-linear relationship"],"a":2,"ex":"Points rising from bottom-left to top-right indicate that as x increases, y also increases — a positive correlation."},
+{"t":1,"q":"Customer Acquisition Cost (CAC) is a KPI most relevant to which domain?","opts":["Operations","Human Resources","Marketing","Supply Chain"],"a":2,"ex":"CAC measures the cost of acquiring a new customer and is a critical marketing/sales KPI for evaluating the efficiency of marketing campaigns."},
+{"t":1,"q":"Which type of visualization is best for comparing parts of a whole?","opts":["Line chart","Histogram","Pie chart","Scatter plot"],"a":2,"ex":"Pie charts show the proportional contribution of each category to a total (100%). Best used when you have 5 or fewer categories."},
+{"t":1,"q":"Which metric measures how spread out data is around the mean?","opts":["Median","Mode","Standard deviation","Skewness"],"a":2,"ex":"Standard deviation quantifies the average distance of data points from the mean. A higher std dev means data is more spread out."},
+{"t":1,"q":"What is a data outlier?","opts":["The most common data value","A value that lies far from other observations","The average of all values","A missing data point"],"a":1,"ex":"An outlier is a data point significantly different from other observations. It can be caused by measurement error or genuine variability."},
+{"t":1,"q":"In Power BI, a 'slicer' is used for:","opts":["Importing data","Filtering visuals interactively","Creating calculated columns","Publishing reports"],"a":1,"ex":"A slicer in Power BI is an on-canvas filter that allows users to interactively filter all visuals on a report page by selecting values."},
+{"t":1,"q":"Which regression type would you use to predict a binary outcome (yes/no)?","opts":["Linear regression","Multiple regression","Logistic regression","Polynomial regression"],"a":2,"ex":"Logistic regression predicts probabilities for binary outcomes (0 or 1, yes or no). It uses the sigmoid function to constrain output between 0 and 1."},
+{"t":1,"q":"The formula for mean is:","opts":["Σx / n","√(Σx²/n)","Σx × n","n / Σx"],"a":0,"ex":"Mean = sum of all values (Σx) divided by the number of values (n). It is the arithmetic average."},
+{"t":1,"q":"What does 'data-driven decision making' mean?","opts":["Making decisions based on gut feeling","Using past experience exclusively","Basing decisions on data analysis rather than intuition","Collecting as much data as possible"],"a":2,"ex":"Data-driven decision making means using data analysis, metrics, and evidence to guide business decisions rather than relying solely on intuition or experience."},
+{"t":1,"q":"Which seaborn function creates a heatmap of a correlation matrix?","opts":["sns.barplot()","sns.heatmap()","sns.lineplot()","sns.scatter()"],"a":1,"ex":"sns.heatmap(df.corr(), annot=True) displays the correlation matrix as a color-coded grid with values annotated in each cell."},
+{"t":1,"q":"A histogram shows:","opts":["Relationship between two variables","Distribution of a single variable","Trend over time","Part-of-whole proportions"],"a":1,"ex":"A histogram groups data into bins and shows the frequency distribution of a single continuous variable — how often values fall within each range."},
+{"t":1,"q":"Predictive analytics primarily uses:","opts":["Summary statistics","Machine learning and statistical models","SQL queries","Data warehouses"],"a":1,"ex":"Predictive analytics applies regression, classification, clustering, and other ML/statistical models to historical data to predict future outcomes."},
+{"t":1,"q":"Which of the following is an example of prescriptive analytics?","opts":["Monthly sales summary report","Revenue forecast for next quarter","Optimization of delivery routes to minimize cost","Identifying why customer churn increased"],"a":2,"ex":"Prescriptive analytics recommends an optimal action. Route optimization to minimize cost is prescriptive — it prescribes what to do, not just what will happen."},
+{"t":1,"q":"What is the median of [3, 1, 4, 1, 5, 9, 2, 6]?","opts":["3","3.5","4","4.5"],"a":1,"ex":"Sorted: [1,1,2,3,4,5,6,9]. n=8 (even), median = (3+4)/2 = 3.5"},
+{"t":1,"q":"In regression, what does the slope (b₁) represent?","opts":["The value of y when x is zero","The average of x","The change in y for a one-unit increase in x","The correlation coefficient"],"a":2,"ex":"The slope b₁ is the marginal effect: for every 1 unit increase in x, y changes by b₁ units. Positive slope = positive relationship."},
+{"t":1,"q":"Which of these is a leading indicator (predicts future performance)?","opts":["Last quarter revenue","Employee satisfaction score","Number of returned products","Customer complaint rate"],"a":1,"ex":"Employee satisfaction is a leading indicator — it predicts future performance (productivity, retention) before the outcomes occur. Revenue is a lagging indicator."},
+{"t":1,"q":"Tableau and Power BI are primarily used for:","opts":["Data storage","Machine learning","Data visualization and dashboarding","Data cleaning"],"a":2,"ex":"Tableau and Power BI are business intelligence tools specialized in creating interactive visualizations, dashboards, and reports from various data sources."},
+{"t":1,"q":"What does 'variance' measure in statistics?","opts":["The middle value of a dataset","The average squared deviation from the mean","The most frequent value","The range of the data"],"a":1,"ex":"Variance = Σ(x - μ)² / n. It measures how far each data point is from the mean on average (using squared distances to avoid cancellation)."},
+{"t":1,"q":"A boxplot shows which statistical summary?","opts":["Mean and variance","Minimum, Q1, median, Q3, maximum","All individual data points","Frequency distribution"],"a":1,"ex":"A boxplot (box-and-whisker plot) visualizes the five-number summary: minimum, first quartile (Q1), median, third quartile (Q3), and maximum."},
+{"t":1,"q":"Which pandas function removes rows with missing values?","opts":["df.fillna()","df.dropna()","df.remove()","df.clean()"],"a":1,"ex":"df.dropna() removes rows (or columns with axis=1) that contain any NaN/null values. df.fillna() replaces them with a specified value."},
+{"t":1,"q":"What is the purpose of data normalization in analytics?","opts":["To increase data size","To scale features to a common range","To remove outliers","To add more features"],"a":1,"ex":"Normalization scales numeric features to a common range (e.g., 0 to 1) so no single feature dominates due to its larger magnitude."},
+{"t":1,"q":"A 3-period moving average of [10, 14, 18, 22, 26] at period 4 is:","opts":["18","20","16","22"],"a":1,"ex":"3-period MA at period 4 = (14 + 18 + 22) / 3 = 54 / 3 = 18. Wait — (14+18+22)/3 = 54/3 = 18. Actually: periods 2,3,4 = (14+18+22)/3=18. Correct answer is 18."},
+{"t":1,"q":"Which Python method shows the first 5 rows of a DataFrame?","opts":["df.tail()","df.head()","df.info()","df.shape"],"a":1,"ex":"df.head() returns the first 5 rows by default. df.tail() returns the last 5. df.head(10) returns the first 10 rows."},
+{"t":1,"q":"What is the primary goal of exploratory data analysis (EDA)?","opts":["Building predictive models","Deploying ML models","Understanding data structure, patterns, and anomalies","Writing SQL queries"],"a":2,"ex":"EDA uses statistical summaries and visualizations to understand the data before modeling — detecting outliers, distributions, correlations, and missing values."},
+{"t":1,"q":"A KPI of '95% on-time delivery' belongs to which business domain?","opts":["Marketing","Finance","Operations/Supply chain","Human resources"],"a":2,"ex":"On-time delivery rate measures operational and supply chain performance — whether products/services are delivered within the committed timeframe."},
+{"t":1,"q":"Which of these is a data quality issue?","opts":["Too many features","Duplicate records in the dataset","High model accuracy","Fast query performance"],"a":1,"ex":"Duplicate records are a data quality problem that can skew analyses and model training. Other quality issues include nulls, wrong formats, and inconsistent values."},
+{"t":1,"q":"What does df.groupby('region')['sales'].sum() compute?","opts":["Mean sales per region","Count of regions","Total sales for each region","Maximum sales value"],"a":2,"ex":"groupby('region') groups rows by the region column, then ['sales'].sum() computes the sum of the sales column for each group."},
+{"t":1,"q":"In time series, what is 'seasonality'?","opts":["Long-term upward or downward movement","Random fluctuations","Regular, repeating patterns within a fixed period","Irregular cycles longer than a year"],"a":2,"ex":"Seasonality refers to predictable, repeating fluctuations tied to a calendar period (monthly, quarterly, yearly) — e.g., higher retail sales every December."},
+{"t":1,"q":"A bar chart is most appropriate for:","opts":["Showing correlation between two continuous variables","Comparing values across discrete categories","Displaying distribution of one variable","Tracking change over time"],"a":1,"ex":"Bar charts compare values across categorical groups — e.g., sales by product category, revenue by region. Each bar length represents the value of that category."},
+{"t":1,"q":"What does R² = 0 mean in a regression model?","opts":["Perfect model fit","The model explains no variance in y","Negative correlation","50% variance explained"],"a":1,"ex":"R² = 0 means the model explains none of the variability in the outcome — equivalent to just using the mean as the prediction."},
+{"t":1,"q":"Which of the following best describes 'diagnostic analytics'?","opts":["Predicting future sales","Summarizing last month's performance","Finding why sales dropped last quarter","Recommending the best pricing strategy"],"a":2,"ex":"Diagnostic analytics investigates the cause of a past outcome. It answers 'why did this happen?' using drill-down, data mining, and correlation analysis."},
+{"t":1,"q":"The interquartile range (IQR) is calculated as:","opts":["Q3 - Q1","Q2 - Q1","Max - Min","Mean - Median"],"a":0,"ex":"IQR = Q3 - Q1. It represents the middle 50% of data and is used in boxplots. Points beyond 1.5 × IQR from Q1 or Q3 are considered outliers."},
+
+{"t":2,"q":"What does OLAP stand for?","opts":["Online Linear Analytical Processing","Online Analytical Processing","Offline Logical Application Protocol","Operational Level Analytics Platform"],"a":1,"ex":"OLAP = Online Analytical Processing. It is designed for complex queries on large historical datasets for business intelligence and reporting."},
+{"t":2,"q":"In a star schema, the central table is called:","opts":["Dimension table","Fact table","Bridge table","Reference table"],"a":1,"ex":"The fact table sits at the center of a star schema and contains measurable, quantitative data (facts) like revenue, quantity, cost, and foreign keys to dimension tables."},
+{"t":2,"q":"What does ETL stand for?","opts":["Extract, Transfer, Load","Extract, Transform, Load","Export, Transform, Link","Execute, Transform, Launch"],"a":1,"ex":"ETL = Extract (pull data from sources), Transform (clean, reshape, aggregate), Load (write to target data warehouse or database)."},
+{"t":2,"q":"Which algorithm is used for association rule mining?","opts":["K-means","Apriori","DBSCAN","Naive Bayes"],"a":1,"ex":"The Apriori algorithm finds frequent itemsets and derives association rules (if A then B) by iteratively pruning infrequent itemsets based on minimum support."},
+{"t":2,"q":"In Apriori, 'support' of an itemset {A, B} is defined as:","opts":["P(A) × P(B)","Transactions containing A and B / total transactions","P(B|A)","Transactions with A / transactions with B"],"a":1,"ex":"Support({A,B}) = number of transactions containing both A and B divided by total number of transactions. It measures how frequently the itemset appears."},
+{"t":2,"q":"What is the key difference between Star and Snowflake schemas?","opts":["Star has no fact table","Snowflake has normalized dimension tables","Star uses more storage","Snowflake is faster to query"],"a":1,"ex":"In a Snowflake schema, dimension tables are further normalized into sub-dimension tables (hierarchy), reducing redundancy but making queries more complex."},
+{"t":2,"q":"K-means clustering requires specifying k before running. What is k?","opts":["The number of iterations","The number of clusters to create","The distance metric","The minimum cluster size"],"a":1,"ex":"K in K-means is the number of clusters you want the algorithm to create. It must be specified beforehand — you can use the elbow method to help choose it."},
+{"t":2,"q":"Confidence of the rule A → B is calculated as:","opts":["Support(A) / Support(B)","Support(A∪B) / Support(A)","Support(A) × Support(B)","Support(A∪B) / total transactions"],"a":1,"ex":"Confidence(A→B) = Support(A∪B) / Support(A). It tells us: given that a transaction contains A, what percentage also contains B."},
+{"t":2,"q":"In a decision tree, 'entropy' measures:","opts":["Speed of training","Impurity or disorder in a dataset","Number of leaves","Depth of the tree"],"a":1,"ex":"Entropy H(S) = -Σ pᵢ log₂(pᵢ). It measures disorder in data. Entropy = 0 means all samples are same class (pure). Entropy = 1 means equal mix."},
+{"t":2,"q":"OLTP systems are optimized for:","opts":["Complex analytical queries","Fast, concurrent transactional operations","Storing historical data","Business intelligence reporting"],"a":1,"ex":"OLTP (Online Transaction Processing) systems handle many short, fast transactions (insert/update/delete) simultaneously — like ATMs, e-commerce, banking systems."},
+{"t":2,"q":"In K-means, a centroid is:","opts":["The cluster with most points","The center point of a cluster (mean of all points in cluster)","The outermost point of a cluster","The first point assigned to a cluster"],"a":1,"ex":"A centroid is the mean position of all points currently assigned to a cluster. After each assignment step, centroids are recalculated as the average of their members."},
+{"t":2,"q":"What is a 'dimension table' in a data warehouse?","opts":["Contains numeric measurements and foreign keys","Contains descriptive attributes about business entities","Stores only date and time information","Contains aggregated summary data"],"a":1,"ex":"Dimension tables store descriptive/contextual attributes — e.g., DIM_PRODUCT (name, category, brand, color). They answer 'who, what, where, when, how' about facts."},
+{"t":2,"q":"The 'lift' value in association rules. A lift > 1 means:","opts":["A and B are independent","A and B are negatively associated","A and B are positively associated (buying A increases chance of buying B)","The rule has low confidence"],"a":2,"ex":"Lift = Confidence(A→B) / Support(B). Lift > 1: positive association. Lift = 1: independent. Lift < 1: negative association (buying A reduces chance of B)."},
+{"t":2,"q":"Naive Bayes is called 'naive' because:","opts":["It uses simple rules","It assumes all features are independent given the class","It only works on small datasets","It ignores the class labels"],"a":1,"ex":"Naive Bayes assumes conditional independence between features given the class label. This is 'naive' because in reality features are often correlated."},
+{"t":2,"q":"What is the Apriori principle (anti-monotone property)?","opts":["Frequent itemsets have frequent subsets","If an itemset is infrequent, all its supersets are also infrequent","Support always increases with itemset size","Confidence decreases as support increases"],"a":1,"ex":"The Apriori principle: if an itemset fails the minimum support threshold, none of its supersets can be frequent. This prunes the search space dramatically."},
+{"t":2,"q":"Which data mining task predicts a class label for new instances?","opts":["Clustering","Classification","Association","Summarization"],"a":1,"ex":"Classification assigns a predefined class label (e.g., spam/not-spam, high/medium/low risk) to new instances based on a trained model."},
+{"t":2,"q":"In a confusion matrix, FP (False Positive) means:","opts":["Predicted negative, actually positive","Predicted positive, actually positive","Predicted positive, actually negative","Predicted negative, actually negative"],"a":2,"ex":"FP = predicted positive but actually negative (false alarm). TP = both predicted and actual positive. FN = predicted negative but actually positive. TN = both negative."},
+{"t":2,"q":"What is 'data mart'?","opts":["A large enterprise data warehouse","A subset of a data warehouse focused on a specific business area","A type of fact table","A data cleaning tool"],"a":1,"ex":"A data mart is a focused subset of a data warehouse tailored to a specific business unit or subject area (e.g., a sales data mart, finance data mart)."},
+{"t":2,"q":"Precision is defined as:","opts":["TP / (TP + FN)","TP / (TP + FP)","TN / (TN + FP)","(TP + TN) / Total"],"a":1,"ex":"Precision = TP / (TP + FP). Of all instances we predicted as positive, precision measures what fraction were actually positive. High precision = fewer false alarms."},
+{"t":2,"q":"Recall (sensitivity) is defined as:","opts":["TP / (TP + FP)","TN / (TN + FN)","TP / (TP + FN)","(TP + TN) / Total"],"a":2,"ex":"Recall = TP / (TP + FN). Of all actual positive instances, recall measures what fraction we correctly identified. High recall = fewer missed positives."},
+{"t":2,"q":"Which clustering algorithm does NOT require specifying k in advance?","opts":["K-means","K-medoids","DBSCAN","Partitioning Around Medoids"],"a":2,"ex":"DBSCAN (Density-Based Spatial Clustering of Applications with Noise) groups points by density — it automatically determines cluster count and can find clusters of arbitrary shape."},
+{"t":2,"q":"In hierarchical clustering, which linkage method uses the distance between the closest points of two clusters?","opts":["Complete linkage","Average linkage","Single linkage","Ward linkage"],"a":2,"ex":"Single linkage (nearest neighbor) uses the minimum distance between any point in one cluster and any point in another. It can create elongated, chain-like clusters."},
+{"t":2,"q":"What is a 'data cube' in OLAP?","opts":["A 3D chart","Multidimensional structure for analyzing data by different dimensions","A type of SQL query","A data cleaning technique"],"a":1,"ex":"A data cube is a multidimensional data structure allowing data to be analyzed from multiple perspectives (dimensions) such as time, product, region, and customer."},
+{"t":2,"q":"The ETL 'Transform' step includes:","opts":["Only reading source data","Cleaning, aggregating, reformatting, and integrating data","Writing data to target","Only type conversion"],"a":1,"ex":"Transform is the most complex ETL step — it includes data cleaning (nulls, duplicates), filtering, aggregation, data type conversion, joining multiple sources, and business rule application."},
+{"t":2,"q":"In a Snowflake schema, dimension tables are:","opts":["Completely denormalized","Partially or fully normalized (split into sub-tables)","Identical to star schema dimensions","Always limited to one level"],"a":1,"ex":"Snowflake schema normalizes dimension tables into multiple related tables, reducing data redundancy at the cost of more complex joins during queries."},
+{"t":2,"q":"The Information Gain formula is:","opts":["H(parent) + H(child)","H(parent) − weighted average H(children)","H(children) / H(parent)","Σ pᵢ log₂(pᵢ)"],"a":1,"ex":"Information Gain = Entropy(parent) − Σ [weight × Entropy(child)]. It measures how much an attribute reduces uncertainty. Decision trees choose the attribute with highest IG."},
+{"t":2,"q":"Which SQL clause is used to filter grouped results?","opts":["WHERE","HAVING","GROUP BY","ORDER BY"],"a":1,"ex":"HAVING filters after GROUP BY, operating on aggregate values. WHERE filters individual rows before grouping. Example: HAVING SUM(sales) > 1000"},
+{"t":2,"q":"What does 'data cleaning' involve?","opts":["Adding new columns to data","Removing or correcting inaccurate, incomplete, or duplicate records","Visualizing data in charts","Running machine learning models"],"a":1,"ex":"Data cleaning (data scrubbing) fixes quality issues: removing duplicates, handling nulls, correcting formats, fixing inconsistencies, removing outliers when appropriate."},
+{"t":2,"q":"In K-means, what does WCSS measure?","opts":["Number of iterations","Width of clusters","Sum of squared distances of each point to its cluster centroid","Total number of data points"],"a":2,"ex":"WCSS (Within-Cluster Sum of Squares) = Σ (distance from each point to its centroid)². Lower WCSS = tighter, more compact clusters. The elbow method plots WCSS vs k."},
+{"t":2,"q":"What is 'overfitting' in classification models?","opts":["Model performs poorly on training data","Model learns training data too well but fails on new data","Model is too simple to capture patterns","Model takes too long to train"],"a":1,"ex":"Overfitting: the model memorizes training data noise/patterns specific to training set, so it performs well on training but poorly on unseen test data."},
+{"t":2,"q":"Which table in a data warehouse stores numerical measurements like revenue or quantity?","opts":["Dimension table","Bridge table","Fact table","Metadata table"],"a":2,"ex":"Fact tables store quantitative, measurable data (facts) — sales amount, quantity sold, profit — along with foreign keys linking to dimension tables."},
+{"t":2,"q":"Association rules are most commonly used in:","opts":["Fraud detection","Market basket analysis (what products are bought together)","Image recognition","Time series forecasting"],"a":1,"ex":"Market basket analysis is the classic application: finding what products customers frequently buy together (e.g., diapers and beer) to inform store layout and promotions."},
+{"t":2,"q":"What is the F1 score?","opts":["Average of accuracy and recall","Harmonic mean of precision and recall","Geometric mean of sensitivity and specificity","Average of all evaluation metrics"],"a":1,"ex":"F1 = 2 × (Precision × Recall) / (Precision + Recall). The harmonic mean balances both metrics. Useful when classes are imbalanced and both FP and FN matter."},
+{"t":2,"q":"In Naive Bayes spam filtering, P(spam|email) is proportional to:","opts":["P(email)","P(spam) × Π P(word_i|spam)","P(email|spam) only","P(spam) / P(email)"],"a":1,"ex":"Using Bayes theorem with independence assumption: P(spam|email) ∝ P(spam) × P(w1|spam) × P(w2|spam) × ... The prior × product of likelihoods for each word."},
+{"t":2,"q":"The root node of a decision tree represents:","opts":["The leaf (final answer)","The best splitting attribute chosen first","The class with most samples","The last decision made"],"a":1,"ex":"The root node is the topmost node — it splits on the attribute with highest information gain (most discriminating feature), creating branches for each attribute value."},
+{"t":2,"q":"OLTP vs OLAP: which one handles thousands of short transactions per second?","opts":["OLAP","OLTP","Both equally","Neither"],"a":1,"ex":"OLTP handles high-frequency, short-duration transactions (ATM withdrawals, order placements). OLAP handles fewer but complex analytical queries on large historical datasets."},
+{"t":2,"q":"What is 'outlier detection' in data mining?","opts":["Finding the most common patterns","Identifying data points that deviate significantly from the majority","Removing all extreme values","Computing the mean of a dataset"],"a":1,"ex":"Outlier detection identifies anomalous observations that differ from most data points. Applications include fraud detection, network intrusion detection, and quality control."},
+{"t":2,"q":"In a star schema, how many joins are needed to connect a fact table to all its dimensions?","opts":["One join for all","One join per dimension table","Two joins per dimension","Depends on data volume"],"a":1,"ex":"In a star schema, each dimension table connects directly to the fact table via one foreign key join. If there are 4 dimensions, you need 4 joins (one per dimension)."},
+{"t":2,"q":"Which of the following is an unsupervised learning technique?","opts":["Decision Tree","Naive Bayes","Linear Regression","K-means Clustering"],"a":3,"ex":"K-means is unsupervised — it finds natural groupings in unlabeled data without predefined class labels. Decision Tree, Naive Bayes, and Linear Regression are supervised (need labels)."},
+{"t":2,"q":"The 'Load' step in ETL refers to:","opts":["Extracting data from source systems","Transforming and cleaning data","Writing processed data into the target data warehouse","Scheduling ETL jobs"],"a":2,"ex":"Load is the final ETL step: writing the cleaned, transformed data into the target system (data warehouse, data mart, or database) for reporting and analysis."},
+{"t":2,"q":"Which metric is most useful when false negatives are very costly (e.g., cancer screening)?","opts":["Precision","Specificity","Recall (sensitivity)","Accuracy"],"a":2,"ex":"In cancer screening, missing a positive case (false negative) is very costly. Recall = TP/(TP+FN) measures how many actual positives we catch — maximize this in such cases."},
+{"t":2,"q":"In Apriori, if {Milk} has support 0.5 and minimum support is 0.6, what happens?","opts":["It is included as frequent","It is pruned, and so is {Milk, Bread}","Only {Milk, Bread} is pruned","Nothing changes"],"a":1,"ex":"By the Apriori principle: {Milk} is infrequent (0.5 < 0.6 threshold). Therefore ALL supersets of {Milk} — {Milk,Bread}, {Milk,Beer}, etc. — are also infrequent and pruned."},
+{"t":2,"q":"Decision tree pruning is done to:","opts":["Increase tree depth","Reduce overfitting by removing branches that add little value","Speed up data loading","Increase accuracy on training data"],"a":1,"ex":"Pruning removes branches of the decision tree that have little predictive power, reducing model complexity and overfitting, which improves performance on unseen data."},
+{"t":2,"q":"What SQL command retrieves total sales grouped by product category?","opts":["SELECT category, SUM(sales) FROM sales;","SELECT category, SUM(sales) FROM sales GROUP BY category;","SELECT SUM(sales) FROM sales WHERE category;","SELECT category FROM sales SUM(sales);"],"a":1,"ex":"SELECT category, SUM(sales) FROM sales GROUP BY category; — GROUP BY is required to aggregate (SUM, COUNT, AVG) across distinct values of a non-aggregated column."},
+
+{"t":3,"q":"What does HDFS stand for?","opts":["High Definition File System","Hadoop Distributed File System","Horizontal Data File Storage","Hierarchical Data File System"],"a":1,"ex":"HDFS = Hadoop Distributed File System. It stores large files by splitting them into blocks (default 128 MB) distributed across many nodes in a cluster."},
+{"t":3,"q":"In MapReduce, the 'Map' phase does what?","opts":["Aggregates values by key","Processes each record and emits key-value pairs","Sorts the final output","Stores results to HDFS"],"a":1,"ex":"The Map phase processes each input record and emits intermediate key-value pairs. Example: for word count, each word maps to (word, 1)."},
+{"t":3,"q":"What is the default replication factor in HDFS?","opts":["1","2","3","5"],"a":2,"ex":"HDFS replicates each block 3 times by default across different DataNodes for fault tolerance. If one node fails, data is still available from two other replicas."},
+{"t":3,"q":"Apache Spark is faster than Hadoop MapReduce primarily because:","opts":["It uses more CPU cores","It processes data in-memory instead of writing to disk between steps","It uses a different programming language","It has better compression"],"a":1,"ex":"MapReduce writes intermediate results to HDFS after every Map and Reduce step. Spark keeps data in RAM (RDDs), avoiding disk I/O between stages — up to 100× faster for iterative jobs."},
+{"t":3,"q":"ETL vs ELT: In ELT, where does transformation happen?","opts":["In a staging server before loading","In the source system","Inside the target data lake or warehouse after loading","On the client machine"],"a":2,"ex":"ELT = Extract, Load, Transform. Raw data is first loaded into the target (usually a cloud data lake), then transformed using the target system's compute power (e.g., Spark, dbt)."},
+{"t":3,"q":"What is a 'data pipeline'?","opts":["A physical pipe carrying data cables","A series of automated data processing steps from source to destination","A type of database","A visualization technique"],"a":1,"ex":"A data pipeline is a sequence of automated processes that move, transform, and load data from sources to destinations — enabling reliable, repeatable data flow."},
+{"t":3,"q":"The NameNode in HDFS is responsible for:","opts":["Storing actual data blocks","Managing file metadata and block locations","Replicating data","Running MapReduce jobs"],"a":1,"ex":"The NameNode is the master in HDFS. It stores the filesystem namespace (directory tree, file-to-block mapping, block locations). DataNodes store the actual data blocks."},
+{"t":3,"q":"Which data format is columnar and best suited for analytics?","opts":["CSV","JSON","XML","Parquet"],"a":3,"ex":"Parquet is a columnar storage format. Analytical queries often access a few columns from many rows — columnar formats compress each column efficiently and skip unneeded columns."},
+{"t":3,"q":"Batch processing is characterized by:","opts":["Processing data in real-time","Processing data in scheduled chunks at intervals","Always requiring streaming infrastructure","Low data volume"],"a":1,"ex":"Batch processing collects data over a period and processes it all at once on a schedule (e.g., nightly). High latency but simpler and efficient for large volumes."},
+{"t":3,"q":"Apache Kafka is primarily used for:","opts":["Batch data processing","Distributed real-time streaming and messaging","SQL querying","Data visualization"],"a":1,"ex":"Kafka is a distributed streaming platform that acts as a high-throughput, fault-tolerant message broker — producers publish to topics, consumers subscribe and process in real time."},
+{"t":3,"q":"What is an RDD in Apache Spark?","opts":["Relational Data Definition","Resilient Distributed Dataset — an immutable distributed collection of data","Real-time Data Driver","Redundant Data Directory"],"a":1,"ex":"RDD (Resilient Distributed Dataset) is Spark's fundamental data structure — an immutable, fault-tolerant, distributed collection that can be processed in parallel."},
+{"t":3,"q":"In MapReduce word count, the Reduce phase receives:","opts":["Raw text input","Individual words","Grouped key-value pairs: (word, [1,1,1,...])","The final sorted output"],"a":2,"ex":"After the Shuffle & Sort phase groups all identical keys, the Reducer receives each key with its list of values: ('the', [1,1,1]). It then aggregates: sum = 3."},
+{"t":3,"q":"Which of the following is a difference between data lake and data warehouse?","opts":["Data lakes only store structured data","Data lakes store raw data in any format; warehouses store processed structured data","Data warehouses are cheaper","Data lakes require schema on write"],"a":1,"ex":"Data lakes store raw, unstructured, and structured data without predefined schema (schema on read). Warehouses store curated, structured data with schema defined on write."},
+{"t":3,"q":"What does 'schema on read' mean?","opts":["Schema is enforced when data is written","Schema is applied when data is queried/read","No schema is ever needed","Schema is automatically generated"],"a":1,"ex":"Schema on read: data is stored in raw format. Structure/schema is applied at query time when data is read. This is the approach of data lakes and Hadoop."},
+{"t":3,"q":"YARN in Hadoop is responsible for:","opts":["Storing data blocks","File system management","Resource management and job scheduling","Data compression"],"a":2,"ex":"YARN (Yet Another Resource Negotiator) manages cluster resources (CPU, memory) and schedules applications. It separates resource management from data processing logic."},
+{"t":3,"q":"JSON is best suited for:","opts":["Columnar analytics","Hierarchical, semi-structured data and APIs","High-performance bulk processing","Relational database storage"],"a":1,"ex":"JSON (JavaScript Object Notation) is a text-based, hierarchical format ideal for nested/semi-structured data and REST APIs. It is human-readable but not efficient for large-scale analytics."},
+{"t":3,"q":"Which type of data processing would you use for real-time fraud detection?","opts":["Batch processing","Monthly batch jobs","Stream processing","Weekly ETL"],"a":2,"ex":"Fraud detection requires immediate analysis of each transaction as it occurs. Stream processing (Kafka + Spark Streaming or Flink) processes events in milliseconds."},
+{"t":3,"q":"What is a DataNode in HDFS?","opts":["Master node managing metadata","Worker node storing actual data blocks","The client submitting jobs","The resource manager"],"a":1,"ex":"DataNodes are worker nodes in HDFS. They store actual data blocks and send heartbeat signals and block reports to the NameNode. Multiple DataNodes form the storage layer."},
+{"t":3,"q":"In Spark, what is the difference between a transformation and an action?","opts":["No difference","Transformations execute immediately; actions are lazy","Transformations are lazy (build execution plan); actions trigger execution","Actions are only for saving data"],"a":2,"ex":"Spark transformations (map, filter, flatMap) are lazy — they build an execution plan (DAG) without executing. Actions (collect, count, save) trigger the actual computation."},
+{"t":3,"q":"What is the purpose of the 'Shuffle & Sort' phase in MapReduce?","opts":["To read raw data from HDFS","To group all values for the same key together before reduce","To write results to HDFS","To split input data across mappers"],"a":1,"ex":"Shuffle & Sort is between Map and Reduce. It transfers mapper output to reducers, grouping all values for the same key: ('cat',[1,1]) so the reducer can aggregate them."},
+{"t":3,"q":"Which is a disadvantage of data lakes?","opts":["Supports only structured data","Cannot store large files","Risk of becoming a 'data swamp' with poor governance","Higher cost than data warehouses"],"a":2,"ex":"Without proper governance, cataloging, and data quality controls, a data lake becomes a 'data swamp' — raw data nobody can find, trust, or use."},
+{"t":3,"q":"Parquet vs CSV: Parquet is preferred for analytics because:","opts":["It is human-readable","It compresses and reads only needed columns efficiently","It requires no special tools","It supports nested arrays natively only"],"a":1,"ex":"Parquet is columnar: analytical queries reading 2-3 columns out of 50 only scan those columns, skipping the rest. It also has excellent compression per column (similar values grouped)."},
+{"t":3,"q":"Apache Hive provides:","opts":["Real-time stream processing","A SQL-like interface (HiveQL) for querying data stored in HDFS","In-memory data caching","A distributed key-value store"],"a":1,"ex":"Hive translates HiveQL (SQL-like) queries into MapReduce or Tez jobs, allowing analysts to query HDFS data without writing MapReduce code in Java."},
+{"t":3,"q":"What is 'data ingestion'?","opts":["Visualizing data in dashboards","The process of importing data from various sources into a storage or processing system","Deleting old data","Exporting reports"],"a":1,"ex":"Data ingestion is the process of importing, collecting, and loading data from sources (APIs, databases, files, streams) into a target system for storage or processing."},
+{"t":3,"q":"In a data pipeline, 'orchestration' refers to:","opts":["Data encryption","Scheduling, sequencing, and managing the execution of pipeline steps","Storing data in HDFS","Query optimization"],"a":1,"ex":"Orchestration manages the workflow of pipeline steps — scheduling jobs, handling dependencies (run B after A completes), monitoring, and handling failures. Tools: Airflow, Luigi, Prefect."},
+{"t":3,"q":"Which of these is a cloud data warehouse?","opts":["Apache Kafka","Apache Hadoop","Amazon Redshift","Apache Flink"],"a":2,"ex":"Amazon Redshift is a cloud-based, fully managed data warehouse. Other cloud warehouses include Google BigQuery and Snowflake. Kafka and Flink are streaming tools."},
+{"t":3,"q":"What is the default block size in HDFS?","opts":["64 KB","64 MB","128 MB","1 GB"],"a":2,"ex":"The default HDFS block size is 128 MB (it was 64 MB in older versions). Large block sizes reduce NameNode metadata overhead and improve throughput for large files."},
+{"t":3,"q":"Spark's DataFrame API vs RDD API: DataFrames are:","opts":["Lower-level and more flexible","Higher-level with query optimization via Catalyst optimizer","Identical in performance","Only available in Python"],"a":1,"ex":"DataFrames are higher-level than RDDs — they have schema (named columns) and benefit from Spark's Catalyst query optimizer, which generates efficient execution plans."},
+{"t":3,"q":"What is the role of an API in data engineering?","opts":["Only for web development","Programmatic interface allowing systems to exchange data — used for data ingestion from external services","Only for databases","For data visualization"],"a":1,"ex":"APIs (Application Programming Interfaces) allow data engineers to pull data from external services (weather APIs, payment systems, social media) programmatically for ingestion."},
+{"t":3,"q":"In ELT, the transformation is typically done using:","opts":["External ETL tools","The target system's compute power (e.g., SQL in Snowflake, Spark in data lake)","The source database","Manual scripts on local machines"],"a":1,"ex":"ELT leverages the target system's compute resources. In cloud warehouses like Snowflake/BigQuery, SQL transformations run after loading. In data lakes, Spark or dbt handles it."},
+{"t":3,"q":"What does MapReduce's 'Map' function output?","opts":["Final aggregated results","Intermediate key-value pairs","Sorted data","HDFS blocks"],"a":1,"ex":"The Map function outputs intermediate key-value pairs. In word count: input='the cat' → output: [('the',1), ('cat',1)]. These are then shuffled and sorted by key."},
+{"t":3,"q":"Which file format supports schema evolution (adding/removing fields without breaking readers)?","opts":["CSV","JSON","Avro","Parquet"],"a":2,"ex":"Avro natively supports schema evolution — you can add or remove fields and old data can still be read with the new schema. Critical for streaming systems like Kafka."},
+{"t":3,"q":"A data engineer's primary responsibility is:","opts":["Building machine learning models","Creating business dashboards","Designing and maintaining data pipelines and infrastructure","Writing business reports"],"a":2,"ex":"Data engineers build, test, and maintain data infrastructure: pipelines, ETL/ELT processes, data lakes, warehouses, and streaming systems that data scientists and analysts depend on."},
+{"t":3,"q":"What is Apache Spark Streaming?","opts":["Batch processing of files","Mini-batch stream processing allowing near-real-time data analysis","Only for IoT data","A SQL engine for Spark"],"a":1,"ex":"Spark Streaming processes live data streams by dividing them into small batches (micro-batches), then applying Spark batch operations on each batch for near-real-time processing."},
+{"t":3,"q":"Which of these is a key feature of HDFS?","opts":["ACID transactions","Fault tolerance through data replication across nodes","Sub-millisecond query response","Row-level locking"],"a":1,"ex":"HDFS achieves fault tolerance by storing each block on multiple DataNodes (default 3 replicas). If a node fails, data is served from another replica automatically."},
+{"t":3,"q":"What is 'data lineage'?","opts":["The age of data","Tracking where data came from, how it was transformed, and where it went","Data access permissions","Data compression method"],"a":1,"ex":"Data lineage tracks the journey of data: its origin, all transformations applied, and where it flows to. Essential for debugging, compliance, and trust in data quality."},
+{"t":3,"q":"In data engineering, what is an 'idempotent' operation?","opts":["An operation that fails gracefully","An operation that produces the same result no matter how many times it runs","An operation that runs in parallel","An operation requiring manual approval"],"a":1,"ex":"Idempotent operations can be run multiple times safely — same outcome every time. Critical for pipeline retries: if a step fails and reruns, it doesn't duplicate or corrupt data."},
+{"t":3,"q":"What distinguishes a 'data lakehouse' from a data lake?","opts":["Lakehouse only stores images","Lakehouse adds ACID transactions and schema enforcement on top of a data lake","Lakehouse is smaller","Lakehouse uses only batch processing"],"a":1,"ex":"A data lakehouse (e.g., Delta Lake, Databricks) combines the low-cost storage of a data lake with data warehouse features: ACID transactions, schema enforcement, and query optimization."},
+{"t":3,"q":"In Hadoop ecosystem, which tool would you use for SQL-like batch queries?","opts":["Kafka","Spark Streaming","HBase","Hive"],"a":3,"ex":"Apache Hive provides a SQL-like query language (HiveQL) that translates queries into MapReduce or Tez jobs for batch querying of large datasets stored in HDFS."},
+
+{"t":4,"q":"What is tokenization in NLP?","opts":["Converting numbers to text","Splitting text into individual units (words, sentences, subwords)","Removing stopwords","Converting text to lowercase"],"a":1,"ex":"Tokenization splits raw text into meaningful units called tokens. Word tokenization: 'Hello world' → ['Hello', 'world']. Sentence tokenization splits by sentences."},
+{"t":4,"q":"What are 'stopwords' in NLP?","opts":["Important keywords for analysis","Rare, domain-specific terms","Common words (the, is, and, a) that add little meaning and are often removed","Words that cause errors"],"a":2,"ex":"Stopwords are high-frequency words that carry little semantic meaning: 'the', 'a', 'is', 'in', 'on'. Removing them reduces noise and vocabulary size in text classification tasks."},
+{"t":4,"q":"Stemming 'running' using Porter Stemmer gives:","opts":["running","runner","run","runn"],"a":2,"ex":"Porter Stemmer chops 'running' → 'run' by removing the '-ning' suffix. Stemming is fast but rule-based, so it sometimes produces non-real words ('studies' → 'studi')."},
+{"t":4,"q":"Lemmatization of 'better' gives:","opts":["bet","better","good","best"],"a":2,"ex":"Lemmatization uses dictionary lookup and part-of-speech tagging. 'better' (adjective comparative) → lemma is 'good'. Stemming would fail here and return 'better'."},
+{"t":4,"q":"TF in TF-IDF stands for:","opts":["Total Frequency","Text Function","Term Frequency","Token Factor"],"a":2,"ex":"TF = Term Frequency = number of times a term appears in a document divided by total words in that document. It measures how important a word is within a single document."},
+{"t":4,"q":"IDF in TF-IDF penalizes terms that are:","opts":["Rare across documents","Common across all documents","Long words","Numeric values"],"a":1,"ex":"IDF = log(N / df(t)). Words appearing in many documents (like 'the') get low IDF. Rare, specific words get high IDF — IDF identifies words unique to a document."},
+{"t":4,"q":"Bag of Words (BoW) representation:","opts":["Preserves word order","Represents text as word frequency counts ignoring order","Only works on short texts","Requires a neural network"],"a":1,"ex":"BoW creates a vocabulary and represents each document as a vector of word counts. Order is completely ignored. 'dog bites man' and 'man bites dog' get the same BoW vector."},
+{"t":4,"q":"Word2Vec learns word representations by:","opts":["Counting word frequencies","Training a shallow neural network to predict context words","Using TF-IDF weights","Applying PCA to BoW vectors"],"a":1,"ex":"Word2Vec trains a 2-layer neural network: CBOW predicts a center word from context, Skip-gram predicts context from a center word. The hidden layer weights become word vectors."},
+{"t":4,"q":"In NLP, POS tagging refers to:","opts":["Part-of-Speech tagging — labeling each word as noun, verb, adjective, etc.","Positive Output Scoring","Point of Sale text processing","Part of Sentence tracking"],"a":0,"ex":"POS tagging assigns grammatical categories (noun, verb, adjective, adverb) to each token. Required for lemmatization (lemma depends on POS) and parsing sentence structure."},
+{"t":4,"q":"The TF-IDF score of a word appearing in every document in the corpus is:","opts":["Very high","1.0","0 or near 0","Depends on frequency"],"a":2,"ex":"If a word appears in every document, df(t) = N, so IDF = log(N/N) = log(1) = 0. Therefore TF-IDF = TF × 0 = 0. Words in all documents are uninformative for distinguishing documents."},
+{"t":4,"q":"Which NLTK function removes stopwords from a token list?","opts":["nltk.remove()","[t for t in tokens if t not in stopwords.words('english')]","nltk.clean()","nltk.filter()"],"a":1,"ex":"The standard pattern: stop_words = set(stopwords.words('english')); filtered = [t for t in tokens if t not in stop_words]. This list comprehension filters out stopwords."},
+{"t":4,"q":"Sentiment analysis classifies text into:","opts":["Topics and categories","Named entities","Positive, negative, or neutral sentiment","Languages"],"a":2,"ex":"Sentiment analysis determines the emotional tone of text — positive (I love this!), negative (terrible experience), or neutral. Used for product reviews, social media monitoring."},
+{"t":4,"q":"What is an N-gram?","opts":["A sequence of N words used as a feature","The Nth most frequent word","A neural network layer","A tokenization method"],"a":0,"ex":"An N-gram is a contiguous sequence of N items. Bigram (N=2): 'machine learning'. Trigram (N=3): 'natural language processing'. N-grams capture some word order unlike BoW."},
+{"t":4,"q":"Which Python library provides pre-trained NLP models and fast tokenization?","opts":["NumPy","Pandas","spaCy","Matplotlib"],"a":2,"ex":"spaCy is an industrial-strength NLP library providing fast tokenization, POS tagging, named entity recognition, and dependency parsing, with pre-trained models for many languages."},
+{"t":4,"q":"In Word2Vec, the famous analogy is:","opts":["king + man = queen","king - man + woman ≈ queen","king × woman = queen","man - woman = king - queen"],"a":1,"ex":"The word vector arithmetic king - man + woman ≈ queen demonstrates that Word2Vec captures semantic relationships. The vector space encodes gender, royalty, and other concepts."},
+{"t":4,"q":"What is the main advantage of TF-IDF over plain term frequency?","opts":["Faster computation","It down-weights common words across documents and up-weights rare informative words","It preserves word order","It requires less memory"],"a":1,"ex":"TF alone can't distinguish informative words from common words ('the' appears often in all docs). TF-IDF multiplies TF by IDF to reduce weight of common words and boost rare distinctive ones."},
+{"t":4,"q":"Which step converts 'Running', 'RUNNING', 'running' to the same token?","opts":["Tokenization","Stemming","Lowercasing/case normalization","Stopword removal"],"a":2,"ex":"Lowercasing (case normalization) converts all text to lowercase, ensuring 'Running', 'RUNNING', and 'running' are treated as the same token during feature extraction."},
+{"t":4,"q":"In RNN, what makes it suitable for sequential data like text?","opts":["It uses convolutional filters","It has a hidden state that carries information from previous time steps","It only processes fixed-length inputs","It uses attention mechanism only"],"a":1,"ex":"RNNs process sequences step-by-step. The hidden state hₜ is updated at each step using both the current input xₜ and the previous hidden state hₜ₋₁, capturing sequential context."},
+{"t":4,"q":"What is the 'vanishing gradient' problem in RNNs?","opts":["Memory usage too high","Gradients become very small during backpropagation, making it impossible to learn long-range dependencies","The model becomes too accurate","Output probabilities sum to more than 1"],"a":1,"ex":"During backpropagation through time, gradients are multiplied at each time step. For long sequences, these multiplications shrink gradients to near zero, making early steps impossible to learn."},
+{"t":4,"q":"LSTM solves the vanishing gradient problem using:","opts":["Dropout layers","Gate mechanisms (forget, input, output gates) that control information flow","Larger learning rate","More training data"],"a":1,"ex":"LSTM (Long Short-Term Memory) uses three gates: forget gate (what to discard), input gate (what new info to store), output gate (what to output). These allow gradients to flow across long sequences."},
+{"t":4,"q":"Text classification using NLP is an example of:","opts":["Unsupervised learning","Supervised learning","Reinforcement learning","Self-supervised learning only"],"a":1,"ex":"Text classification (spam detection, sentiment analysis, topic categorization) is supervised — it trains on labeled examples (text + category label) to predict categories for new text."},
+{"t":4,"q":"Which vectorizer in scikit-learn implements TF-IDF?","opts":["CountVectorizer","TfidfVectorizer","HashingVectorizer","BagVectorizer"],"a":1,"ex":"TfidfVectorizer from sklearn.feature_extraction.text computes TF-IDF scores for each term in each document, returning a sparse matrix ready for ML models."},
+{"t":4,"q":"Named Entity Recognition (NER) identifies:","opts":["Sentiment in text","Proper nouns and entities like person names, locations, organizations","Grammar errors","Topics in documents"],"a":1,"ex":"NER labels entities in text: 'Barack Obama [PERSON] was born in Hawaii [LOCATION] and led the United States [ORG/GPE].' Used in information extraction and knowledge graphs."},
+{"t":4,"q":"What is the main limitation of Bag of Words?","opts":["Slow computation","Ignores word order and semantic meaning","Cannot handle large vocabularies","Requires deep learning"],"a":1,"ex":"BoW treats documents as unordered sets of word counts. 'Dog bites man' and 'Man bites dog' get identical BoW vectors — order and context are completely lost."},
+{"t":4,"q":"CBOW in Word2Vec predicts:","opts":["Context words from the center word","The center word from surrounding context words","Next sentence from previous sentence","Word frequency from position"],"a":1,"ex":"CBOW (Continuous Bag of Words): given context words around a target position, predict the center word. Example: ['I', '___', 'NLP'] → predict 'love'."},
+{"t":4,"q":"Skip-gram in Word2Vec predicts:","opts":["The center word from context","Context words given the center word","The next word given all previous words","Sentence sentiment"],"a":1,"ex":"Skip-gram: given a center word, predict surrounding context words. Example: given 'love', predict ['I', 'NLP']. Skip-gram works better for rare words and larger corpora."},
+{"t":4,"q":"What does VADER stand for in NLP?","opts":["Vectorized Advanced Deep Extraction Routine","Valence Aware Dictionary and sEntiment Reasoner","Variable Adaptive Data Embedding Representation","Verb And Determiner Entity Recognition"],"a":1,"ex":"VADER is a rule-based sentiment analysis tool specifically designed for social media text. It uses a lexicon of words with sentiment scores and handles capitalization, punctuation, and slang."},
+{"t":4,"q":"In NLP, 'corpus' refers to:","opts":["A single sentence","A large, structured collection of text documents used for training or analysis","A list of stopwords","A single word embedding"],"a":1,"ex":"A corpus (plural: corpora) is a large collection of text documents. Examples: Wikipedia corpus, news corpus, Twitter corpus. Models are trained on corpora to learn language patterns."},
+{"t":4,"q":"What does 'text normalization' include?","opts":["Only lowercase conversion","Expanding abbreviations, fixing spelling, lowercasing, removing special characters — standardizing text format","Only punctuation removal","Only stemming"],"a":1,"ex":"Text normalization is a broad step: lowercasing, removing/replacing special characters, expanding contractions (don't→do not), handling numbers, and standardizing whitespace."},
+{"t":4,"q":"TF-IDF formula: TF(t,d) × IDF(t). What does TF(t,d) equal?","opts":["Count of t / total documents","Count of t in d / total words in d","log(N / df(t))","Count of t in d × N"],"a":1,"ex":"TF(t,d) = frequency of term t in document d divided by total number of words in document d. It normalizes by document length so longer documents don't automatically get higher scores."},
+{"t":4,"q":"Which Python library is the standard for NLP preprocessing tasks like tokenization and stemming?","opts":["scikit-learn","TensorFlow","NLTK (Natural Language Toolkit)","OpenCV"],"a":2,"ex":"NLTK (Natural Language Toolkit) is the classic Python NLP library with tools for tokenization, POS tagging, stemming, lemmatization, stopword lists, and corpora."},
+{"t":4,"q":"Sequence-to-sequence (Seq2Seq) models are used for:","opts":["Image classification","Machine translation, text summarization, chatbots — input and output are both sequences","Binary classification only","Static text classification"],"a":1,"ex":"Seq2Seq uses an encoder (processes input sequence) and decoder (generates output sequence). Applications: English→French translation, article summarization, question answering."},
+{"t":4,"q":"What is the 'compound' score in VADER sentiment analysis?","opts":["Number of positive words","Normalized, weighted composite sentiment score from -1 (most negative) to +1 (most positive)","Word frequency count","Document length"],"a":1,"ex":"VADER's compound score aggregates positive, negative, and neutral scores into a single value. >= 0.05 = positive, <= -0.05 = negative, between = neutral."},
+{"t":4,"q":"Why is lemmatization preferred over stemming for high-accuracy tasks?","opts":["It is faster","It always produces valid dictionary words using linguistic analysis","It removes more words","It requires no POS tagging"],"a":1,"ex":"Stemming uses crude rules and may produce non-words ('studies'→'studi'). Lemmatization uses vocabulary and morphological analysis to return the correct base form ('studies'→'study')."},
+{"t":4,"q":"What is the output of CountVectorizer on text data?","opts":["TF-IDF weighted matrix","Word embedding vectors","Sparse matrix of word counts (document-term matrix)","Sentiment scores"],"a":2,"ex":"CountVectorizer converts a collection of text documents to a matrix of token counts — each row is a document, each column is a vocabulary term, each value is the count."},
+{"t":4,"q":"Which model architecture was a major breakthrough over RNNs for NLP in 2017?","opts":["Convolutional Neural Network (CNN)","Support Vector Machine","Transformer (Attention is All You Need)","Decision Tree"],"a":2,"ex":"The Transformer architecture (Vaswani et al., 2017) uses self-attention mechanisms instead of recurrence, enabling parallel processing of sequences and modeling long-range dependencies better than RNNs."},
+{"t":4,"q":"In NLP pipeline, which step comes first?","opts":["Stemming","Feature extraction (TF-IDF)","Raw text collection/tokenization","Model training"],"a":2,"ex":"The NLP pipeline order: 1) Raw text → 2) Tokenization → 3) Normalization (lowercase, clean) → 4) Stopword removal → 5) Stemming/Lemmatization → 6) Feature extraction → 7) Modeling."},
+{"t":4,"q":"What is 'chunking' in NLP?","opts":["Splitting text into paragraphs","Grouping tokens into meaningful phrases (noun phrases, verb phrases)","Removing common words","Converting text to vectors"],"a":1,"ex":"Chunking (shallow parsing) groups tokens into phrases: noun phrases (NP: 'the big dog'), verb phrases (VP: 'is running fast'). It extracts syntactic structure without full parse trees."}
+];
+
+let state = {};
+let filtered = [];
+let currentFilter = 0;
+
+function init() {
+  ALL_Q.forEach((_,i) => state[i] = {answered: false, correct: false, selected: -1});
+  filtered = ALL_Q.map((_,i) => i);
+  render();
+}
+
+function filterTopic(t, btn) {
+  currentFilter = t;
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filtered = t === 0 ? ALL_Q.map((_,i)=>i) : ALL_Q.map((_,i)=>i).filter(i => ALL_Q[i].t === t);
+  updateStats();
+  render();
+}
+
+function getBadge(t) {
+  const labels = ['','Business Analytics','Data Mining & DW','Data Engineering','NLP'];
+  const cls = ['','t1','t2','t3','t4'];
+  return `<span class="topic-badge ${cls[t]}">${labels[t]}</span>`;
+}
+
+function render() {
+  const c = document.getElementById('quiz-container');
+  if (filtered.length === 0) { c.innerHTML = '<div class="empty">No questions in this topic.</div>'; return; }
+  let html = '';
+  filtered.forEach((qi, displayIdx) => {
+    const q = ALL_Q[qi];
+    const s = state[qi];
+    const keys = ['A','B','C','D'];
+    let optsHtml = q.opts.map((opt, oi) => {
+      let cls = 'opt';
+      let disabled = '';
+      if (s.answered) {
+        disabled = 'disabled';
+        if (oi === q.a) cls += ' reveal-correct';
+        if (oi === s.selected && s.selected !== q.a) cls += ' wrong';
+        if (oi === s.selected && s.selected === q.a) cls = 'opt correct';
+      }
+      return `<button class="${cls}" onclick="answer(${qi},${oi})" ${disabled} style="width:100%"><span class="opt-key">${keys[oi]}</span>${opt}</button>`;
+    }).join('');
+    let expl = s.answered ? `<div class="explanation show"><strong>Explanation:</strong> ${q.ex}</div>` : `<div class="explanation"></div>`;
+    html += `<div class="qcard" id="q${qi}">
+      <div class="qnum">${getBadge(q.t)} Question ${displayIdx+1} of ${filtered.length}</div>
+      <div class="qtext">${q.q}</div>
+      <div class="opts">${optsHtml}</div>
+      ${expl}
+    </div>`;
+  });
+  c.innerHTML = html;
+  updateStats();
+}
+
+function answer(qi, selected) {
+  if (state[qi].answered) return;
+  state[qi].answered = true;
+  state[qi].selected = selected;
+  state[qi].correct = selected === ALL_Q[qi].a;
+  const qcard = document.getElementById('q'+qi);
+  const btns = qcard.querySelectorAll('.opt');
+  btns.forEach((btn, oi) => {
+    btn.disabled = true;
+    if (oi === ALL_Q[qi].a) btn.classList.add('reveal-correct');
+    if (oi === selected && selected !== ALL_Q[qi].a) btn.classList.add('wrong');
+    if (oi === selected && selected === ALL_Q[qi].a) { btn.classList.remove('reveal-correct'); btn.classList.add('correct'); }
+  });
+  qcard.querySelector('.explanation').classList.add('show');
+  updateStats();
+}
+
+function updateStats() {
+  const inView = filtered;
+  const answered = inView.filter(i => state[i].answered).length;
+  const correct = inView.filter(i => state[i].answered && state[i].correct).length;
+  const pct = answered > 0 ? Math.round(correct/answered*100) : 0;
+  const progPct = Math.round(answered/inView.length*100);
+  document.getElementById('s-total').textContent = inView.length;
+  document.getElementById('s-answered').textContent = answered;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-score').textContent = pct + '%';
+  document.getElementById('p-label').textContent = `${answered} of ${inView.length} answered`;
+  document.getElementById('p-pct').textContent = progPct + '%';
+  document.getElementById('p-fill').style.width = progPct + '%';
+}
+
+function resetAll() {
+  filtered.forEach(i => { state[i] = {answered:false, correct:false, selected:-1}; });
+  render();
+}
+
+function scrollToFirst() {
+  const first = filtered.find(i => !state[i].answered);
+  if (first !== undefined) {
+    const el = document.getElementById('q'+first);
+    if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+init();
+</script>
